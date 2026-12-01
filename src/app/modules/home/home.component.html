@@ -1,0 +1,123 @@
+@if (vm$ | async; as vm) {
+  <header class="home-header anim-fade-up">
+    <div class="who">
+      <div class="avatar">{{ vm.user.fullName.charAt(0) }}</div>
+      <div>
+        <span class="hello">{{ vm.greeting }} 👋</span>
+        <strong>{{ vm.user.fullName.split(' ')[0] }}</strong>
+      </div>
+    </div>
+    <app-notification-bell></app-notification-bell>
+  </header>
+
+  <section class="intro anim-fade-up anim-delay-1">
+    <h1>What would you like to <span class="accent">play for</span> today?</h1>
+    <p class="text-soft">Every bid costs just 1 €. Play a short game, enter the draw, win big.</p>
+  </section>
+
+  <!-- Featured jackpot -->
+  <section class="featured anim-fade-up anim-delay-2" matRipple [routerLink]="['/', routePaths.play, vm.featured.id]">
+    <div class="featured-top">
+      <span class="chip"><mat-icon>local_fire_department</mat-icon>Jackpot of the week</span>
+      <span class="countdown"><mat-icon>schedule</mat-icon>Draw {{ vm.featured.drawDate | relativeDraw }}</span>
+    </div>
+    <h2>{{ vm.featured.title }}</h2>
+    <p class="where"><mat-icon>place</mat-icon>{{ vm.featured.address }}, {{ vm.featured.city }}</p>
+    <div class="featured-bottom">
+      <div>
+        <span class="value-label">Worth</span>
+        <strong class="value">€{{ vm.featured.marketValue | number: '1.0-0' }}</strong>
+      </div>
+      <button mat-flat-button class="btn featured-btn" (click)="$event.stopPropagation()" [routerLink]="['/', routePaths.play, vm.featured.id]">
+        Play for 1 €
+        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    </div>
+    <mat-icon class="featured-art">{{ vm.featured.icon }}</mat-icon>  </section>
+
+  <!-- How it works -->
+  <section class="steps anim-fade-up anim-delay-3">
+    @for (step of steps; track step.title; let i = $index; let last = $last) {
+      <div class="step">
+        <div class="step-icon"><mat-icon>{{ step.icon }}</mat-icon></div>
+        <strong>{{ step.title }}</strong>
+        <span>{{ step.text }}</span>
+      </div>
+      @if (!last) {
+        <mat-icon class="step-arrow">chevron_right</mat-icon>
+      }
+    }
+  </section>
+
+  <!-- Categories -->
+  <section class="block anim-fade-up anim-delay-4">
+    <div class="block-head">
+      <span class="section-title">Categories</span>
+      <span class="text-muted small">{{ vm.categories.length }} available</span>
+    </div>
+    <div class="category-grid">
+      @for (category of vm.categories; track category.id) {
+        <mat-card class="category-card pressable" matRipple appearance="raised"
+                  [routerLink]="['/', routePaths.category, category.id]">
+          <div class="category-icon"
+               [style.background]="'linear-gradient(135deg,' + category.accent[0] + ',' + category.accent[1] + ')'">
+            <mat-icon>{{ category.icon }}</mat-icon>
+          </div>
+          <div class="category-text">
+            <strong>{{ category.title }}</strong>
+            <span>{{ category.subtitle }}</span>
+          </div>
+          <div class="category-foot">
+            <span class="count">{{ category.itemCount }} prizes</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </div>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <!-- Ending soon -->
+  <section class="block anim-fade-up anim-delay-5">
+    <div class="block-head">
+      <span class="section-title">Ending soon</span>
+      <span class="live"><i></i>Live</span>
+    </div>
+    <div class="h-scroll hide-scrollbar">
+      @for (offer of vm.endingSoon; track offer.id) {
+        <div class="soon-card card-surface pressable" matRipple [routerLink]="['/', routePaths.play, offer.id]">
+          <div class="soon-icon"><mat-icon>{{ offer.icon }}</mat-icon></div>
+          <strong class="soon-title">{{ offer.title }}</strong>
+          <span class="soon-where">{{ offer.city }}</span>
+          <div class="soon-foot">
+            <span class="price-pill">1 EUR</span>
+            <span class="soon-when"><mat-icon>timer</mat-icon>{{ offer.drawDate | relativeDraw }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Recent winners -->
+  <section class="block anim-fade-up anim-delay-6">
+    <div class="block-head">
+      <span class="section-title">Recent winners</span>
+      <mat-icon class="text-muted">verified</mat-icon>
+    </div>
+    <div class="winners card-surface">
+      @for (winner of vm.winners; track winner.username) {
+        <div class="winner-row">
+          <div class="winner-avatar">{{ winner.username.charAt(0).toUpperCase() }}</div>
+          <div class="winner-text">
+            <strong>{{ winner.username }}</strong>
+            <span>won {{ winner.prize }}</span>
+          </div>
+          <span class="winner-date">{{ winner.date | date: 'MMM d' }}</span>
+        </div>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+}

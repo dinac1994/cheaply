@@ -1,0 +1,16 @@
+<header class="page-header">
+  @if (showBack) {
+    <button mat-icon-button class="round-btn" (click)="back()" aria-label="Back">
+      <mat-icon>arrow_back_ios_new</mat-icon>
+    </button>
+  }
+  <div class="titles">
+    <h1>{{ title }}</h1>
+    @if (subtitle) {
+      <p>{{ subtitle }}</p>
+    }
+  </div>
+  <div class="trailing">
+    <ng-content></ng-content>
+  </div>
+</header>

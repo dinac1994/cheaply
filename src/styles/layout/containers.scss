@@ -1,0 +1,139 @@
+@import "../abstract/variables";
+
+.flex-row {
+  display: flex !important;
+  gap: $small-dimension;
+  flex-direction: row;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-column {
+  display: flex !important;
+  gap: $small-dimension;
+  flex-direction: column;
+}
+
+.flex {
+  display: flex !important;
+  gap: $small-dimension;
+}
+
+.flex-1 {
+  flex: 1
+}
+
+.flex-2 {
+  flex: 2
+}
+
+.flex-basis-50 {
+  flex-basis: 50%;
+}
+
+.full-stretch {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.display-block {
+  display: block;
+}
+
+.display-none {
+  display: none !important;
+}
+
+.full-height {
+  height: 100% !important;
+}
+
+.full-width {
+  width: 100% !important
+}
+
+.width-auto {
+  width: auto !important;
+}
+
+
+
+.flex-center {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex--justify-center {
+  justify-content: center;
+}
+
+.flex--align-start {
+  align-items: flex-start !important;
+}
+
+.flex--align-end {
+  align-items: flex-end !important;
+}
+
+.flex--align-center {
+  align-items: center !important;
+}
+
+.flex--justify-between {
+  justify-content: space-between !important;
+}
+
+.flex--justify-evenly {
+  justify-content: space-evenly !important;
+}
+
+.flex--justify-end {
+  justify-content: flex-end !important;
+}
+
+.form-field-fix {
+  display: flex;
+  gap: 0rem;
+  align-items: center;
+}
+
+.fit-content {
+  width: fit-content
+}
+
+.form-field-height {
+  height: 3.5rem !important;
+}
+
+.complete-form-field-height {
+  height: 7.6rem !important;
+}
+
+.max-width-100 {
+  width: 100%;
+  max-width: 100rem;
+}
+
+.max-width-150 {
+  width: 100%;
+  max-width: 150rem;
+}
+
+.max-width-500 {
+  width: 50%;
+  max-width: 500rem;
+}
+
+.max-width-600 {
+  width: 60%;
+  max-width: 300rem;
+}
+
+
+
+.align-items-center {
+  align-items: center;
+}

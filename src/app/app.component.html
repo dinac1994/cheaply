@@ -1,0 +1,9 @@
+@let hideNav = hideNav$ | async;
+<div class="app-frame" [class.with-nav]="!hideNav">
+  <main class="app-content">
+    <router-outlet></router-outlet>
+  </main>
+  @if (!hideNav) {
+    <app-bottom-nav></app-bottom-nav>
+  }
+</div>

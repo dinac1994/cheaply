@@ -1,0 +1,81 @@
+@import "../abstract/variables";
+
+
+//padding
+@each $key, $value in $dimensions {
+    .padding-#{$key} {
+        padding: $value !important;
+    }
+}
+
+//border-radius
+@each $key, $value in $dimensions {
+    .border-radius-#{$key} {
+        border-radius: $value !important;
+    }
+}
+
+$border-radius-modifiers: "top-left", "top-right", "bottom-right", "bottom-left";
+
+@each $key, $value in $dimensions {
+
+    .border-radius-#{$key} {
+        border-radius: $value !important;
+    }
+
+    .border-radius-#{$key}-top {
+        border-radius: $value $value 0px 0px !important;
+    }
+
+    .border-radius-#{$key}-bottom {
+        border-radius: 0px 0px $value $value !important;
+    }
+
+    .border-radius-#{$key}-right {
+        border-radius: 0px $value $value 0px !important;
+    }
+
+    .border-radius-#{$key}-left {
+        border-radius: $value 0px 0px $value !important;
+    }
+
+    @each $border-radius-modifier in $border-radius-modifiers {
+        .border-radius-#{$key}-#{$border-radius-modifier} {
+            border-#{$border-radius-modifier}-radius: $value !important;
+        }
+    }
+
+}
+
+
+@each $key, $value in $dimensions {
+    @each $modifier in $modifiers {
+        .padding-#{$key}-#{$modifier} {
+            padding-#{$modifier}: $value !important;
+        }
+    }
+}
+
+//margin 
+@each $key, $value in $dimensions {
+    .margin-#{$key} {
+        margin: $value !important;
+    }
+}
+
+//gap
+@each $key, $value in $dimensions {
+    .gap-#{$key} {
+        gap: $value;
+    }
+}
+
+//position
+@each $key, $value in $dimensions {
+    @each $position in $absolute-positions {
+        .position-#{$key}-#{$position} {
+            #{$position}: $value;
+            position: absolute;
+        }
+    }
+}

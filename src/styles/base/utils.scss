@@ -1,0 +1,62 @@
+@use '../abstract/colors' as c;
+@use '../abstract/mixins' as m;
+
+.card-surface {
+  @include m.card-surface;
+}
+
+.pressable {
+  @include m.pressable;
+}
+
+.hide-scrollbar {
+  @include m.hide-scrollbar;
+}
+
+.price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: .8rem;
+  letter-spacing: .02em;
+  color: #047857;
+  background: linear-gradient(135deg, rgba(16, 185, 129, .14), rgba(52, 211, 153, .22));
+  border: 1px solid rgba(16, 185, 129, .25);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Buttons --------------------------------------------------------------
+.btn {
+  height: 38px !important;
+  min-width: 84px !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  font-size: .85rem !important;
+  letter-spacing: .01em !important;
+}
+
+.btn-play {
+  background: c.$brand-gradient !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(91, 61, 245, .35);
+}
+
+.btn-ghost {
+  background: #f1f0fe !important;
+  color: c.$brand-1 !important;
+}
+
+.btn-block {
+  width: 100%;
+  height: 54px !important;
+  border-radius: 16px !important;
+  font-size: 1rem !important;
+}

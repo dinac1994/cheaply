@@ -1,0 +1,28 @@
+<app-page-header title="About" [showBack]="false"></app-page-header>
+
+<section class="brand anim-fade-up">
+  <div class="logo">C</div>
+  <h2>Cheaply</h2>
+  <p>Big prizes. Tiny bids. Play a quick game and win a car, an apartment or a villa for just 1 €.</p>
+  <div class="facts">
+    <div><strong>1 €</strong><span>per play</span></div>
+    <div><strong>3</strong><span>rounds</span></div>
+    <div><strong>100%</strong><span>transparent draws</span></div>
+  </div>
+</section>
+
+<section class="faq anim-fade-up anim-delay-2">
+  <span class="section-title">FAQ</span>
+  <mat-accordion displayMode="flat" multi="false">
+    @for (item of faq; track item.q) {
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>{{ item.q }}</mat-panel-title>
+        </mat-expansion-panel-header>
+        <p>{{ item.a }}</p>
+      </mat-expansion-panel>
+    }
+  </mat-accordion>
+</section>
+
+<p class="version">Cheaply demo · v0.1.0</p>

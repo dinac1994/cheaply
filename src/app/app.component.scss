@@ -1,0 +1,21 @@
+@use 'abstract/colors' as c;
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+// Phone-sized frame; on desktop it is centred so the demo still looks like a mobile app.
+.app-frame {
+  position: relative;
+  max-width: var(--app-max-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: c.$background;
+  box-shadow: 0 0 60px rgba(20, 20, 43, .12);
+  overflow-x: hidden;
+
+  &.with-nav .app-content {
+    padding-bottom: calc(var(--nav-height) + 36px + var(--safe-bottom));
+  }
+}

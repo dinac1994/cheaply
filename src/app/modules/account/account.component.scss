@@ -1,0 +1,179 @@
+@use 'abstract/colors' as c;
+
+:host {
+  display: block;
+  padding: 0 20px;
+}
+
+:host ::ng-deep app-page-header .page-header {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0 18px;
+
+  .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #fff;
+    background: c.$brand-gradient;
+    box-shadow: 0 10px 24px rgba(91, 61, 245, .3);
+  }
+
+  .who {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 1.15rem;
+      color: c.$ink;
+    }
+
+    span {
+      font-size: .82rem;
+      color: c.$ink-soft;
+    }
+
+    small {
+      font-size: .72rem;
+      color: c.$ink-muted;
+      margin-top: 2px;
+    }
+  }
+}
+
+.wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  border-radius: 22px;
+  background: c.$ink;
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(20, 20, 43, .25);
+
+  .lbl {
+    display: block;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255, 255, 255, .6);
+  }
+
+  strong {
+    display: block;
+    font-size: 1.7rem;
+    color: #fff;
+    margin: 2px 0;
+  }
+
+  small {
+    font-size: .74rem;
+    color: c.$money-2;
+  }
+}
+
+.top-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  color: c.$ink;
+  background: c.$money-gradient;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.num {
+  padding: 14px;
+
+  strong {
+    display: block;
+    font-size: 1.4rem;
+    color: c.$ink;
+  }
+
+  span {
+    font-size: .75rem;
+    color: c.$ink-muted;
+  }
+}
+
+.menu {
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+
+  & + & {
+    border-top: 1px solid c.$line;
+  }
+
+  > mat-icon:first-child {
+    color: c.$brand-1;
+  }
+
+  .label {
+    flex: 1;
+    font-weight: 600;
+    font-size: .9rem;
+    color: c.$ink;
+  }
+
+  .hint {
+    font-size: .78rem;
+    color: c.$ink-muted;
+  }
+
+  .chev {
+    color: c.$ink-muted;
+  }
+}
+
+.logout {
+  width: 100%;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border: 0;
+  border-radius: 16px;
+  font-weight: 700;
+  color: c.$warn;
+  background: rgba(244, 63, 94, .08);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.loading {
+  padding: 60px 0;
+  display: grid;
+  place-items: center;
+}

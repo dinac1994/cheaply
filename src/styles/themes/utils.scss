@@ -1,0 +1,9 @@
+@use '@angular/material' as mat;
+
+@function get-primary-color($theme, $tone) {
+  @return mat.get-theme-color($theme, primary, $tone);
+}
+
+@function get-tertiary-color($theme, $tone) {
+  @return mat.get-theme-color($theme, tertiary, $tone);
+}

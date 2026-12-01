@@ -1,0 +1,41 @@
+@use 'abstract/colors' as c;
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 8px;
+}
+
+.round-btn {
+  background: c.$surface;
+  box-shadow: 0 4px 14px rgba(20, 20, 43, .07);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: c.$ink;
+  }
+}
+
+.titles {
+  flex: 1;
+
+  h1 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  p {
+    font-size: .8rem;
+    color: c.$ink-muted;
+    margin-top: 2px;
+  }
+}
+
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

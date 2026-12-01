@@ -12,7 +12,7 @@ To publish a new version after changing the code:
 ```bash
 npm install
 npx ng build --base-href ./
-# replace the contents of docs/ with dist/cheaply/browser/ (keep docs/.nojekyll), then commit
+# replace the contents of docs/ with dist/cheaply/browser/, then commit
 ```
 
 ## Run locally

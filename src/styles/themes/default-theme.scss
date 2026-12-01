@@ -1,0 +1,20 @@
+@use '@angular/material' as mat;
+
+// Material 3 theme. Primary = indigo/violet, tertiary = mint green (used for prices / success states).
+$default-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$violet-palette,
+    tertiary: mat.$green-palette,
+  ),
+  typography: (
+    brand-family: 'Plus Jakarta Sans',
+    plain-family: 'Plus Jakarta Sans',
+    bold-weight: 700,
+    medium-weight: 600,
+    regular-weight: 400,
+  ),
+  density: (
+    scale: 0,
+  ),
+));

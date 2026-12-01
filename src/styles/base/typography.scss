@@ -1,0 +1,24 @@
+@use '../abstract/colors' as c;
+
+h1, h2, h3, h4 {
+  color: c.$ink;
+  letter-spacing: -.02em;
+  font-weight: 700;
+}
+
+.text-ink { color: c.$ink; }
+.text-soft { color: c.$ink-soft; }
+.text-muted { color: c.$ink-muted; }
+
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: c.$ink;
+}
+
+.section-link {
+  font-size: .85rem;
+  font-weight: 600;
+  color: c.$brand-1;
+  text-decoration: none;
+}

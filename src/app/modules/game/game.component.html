@@ -1,0 +1,170 @@
+@let s = state$ | async;
+
+<!-- 'submitting' keeps the playing screen visible with an overlay on top -->
+@switch (s.stage === 'submitting' ? 'playing' : s.stage) {
+
+  <!-- Loading ------------------------------------------------------------ -->
+  @case ('loading') {
+    <div class="center-screen">
+      <div class="spinner-wrap">
+        <mat-spinner diameter="64" strokeWidth="5"></mat-spinner>
+        <mat-icon>sports_soccer</mat-icon>
+      </div>
+      <strong>Preparing your game…</strong>
+      <span class="text-muted">Shuffling the photos</span>
+    </div>
+  }
+
+  <!-- Error --------------------------------------------------------------- -->
+  @case ('error') {
+    <div class="center-screen">
+      <mat-icon class="big-icon">error_outline</mat-icon>
+      <strong>This game is not available</strong>
+      <button mat-flat-button class="btn btn-play" (click)="goHome()">Back to home</button>
+    </div>
+  }
+
+  <!-- Intro --------------------------------------------------------------- -->
+  @case ('intro') {
+    <div class="screen intro">
+      <div class="top-bar">
+        <button mat-icon-button class="round-btn" (click)="exit()" aria-label="Close"><mat-icon>close</mat-icon></button>
+        <span class="price-pill">1 EUR bid</span>
+      </div>
+
+      <div class="intro-hero anim-fade-up">
+        <div class="ball"><mat-icon>sports_soccer</mat-icon></div>
+        <h1>Find the ball</h1>
+        <p class="text-soft">Win your shot at the jackpot in under a minute.</p>
+      </div>
+
+      <div class="playing-for card-surface anim-fade-up anim-delay-1">
+        <div class="pf-icon"><mat-icon>{{ s.offer.icon }}</mat-icon></div>
+        <div class="pf-text">
+          <span>You are playing for</span>
+          <strong>{{ s.offer.address }}, {{ s.offer.city }}</strong>
+          <small>{{ s.offer.title }} · worth €{{ s.offer.marketValue | number: '1.0-0' }}</small>
+        </div>
+      </div>
+
+      <ol class="how">
+        @for (step of instructions; track step.title; let i = $index) {
+          <li class="anim-fade-up" [class]="'anim-delay-' + (i + 2)">
+            <div class="how-icon"><mat-icon>{{ step.icon }}</mat-icon></div>
+            <div>
+              <strong>{{ step.title }}</strong>
+              <span>{{ step.text }}</span>
+            </div>
+          </li>
+        }
+      </ol>
+
+      <div class="bottom-cta">
+        <button mat-flat-button class="btn btn-play btn-block" (click)="start()">
+          Start game
+          <mat-icon iconPositionEnd>play_arrow</mat-icon>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Playing / submitting ---------------------------------------------- -->
+  @case ('playing') {
+    <div class="screen play">
+      <div class="top-bar">
+        <button mat-icon-button class="round-btn" (click)="exit()" aria-label="Quit"><mat-icon>close</mat-icon></button>
+        <div class="round-label">
+          <span>Round</span>
+          <strong>{{ s.roundIndex + 1 }} / {{ s.game.rounds.length }}</strong>
+        </div>
+        <span class="sport-tag">{{ s.game.rounds[s.roundIndex].sport }}</span>
+      </div>
+
+      <div class="progress">
+        @for (round of s.game.rounds; track round.id; let i = $index) {
+          <div class="seg" [class.done]="i < s.roundIndex || (i === s.roundIndex && !!s.marker)" [class.current]="i === s.roundIndex"></div>
+        }
+      </div>
+
+      <p class="hint">
+        @if (s.marker) {
+          <mat-icon>check_circle</mat-icon> Guess locked in!
+        } @else {
+          <mat-icon>touch_app</mat-icon> Tap where you think the ball is
+        }
+      </p>
+
+      <div class="stage" #stage (pointerup)="onTap($event, stage)" [class.locked]="!!s.marker"
+           [style.aspect-ratio]="aspectRatios[s.game.rounds[s.roundIndex].id] ?? 0.7"
+           [style.--stage-ratio]="aspectRatios[s.game.rounds[s.roundIndex].id] ?? 0.7">
+        @for (round of s.game.rounds; track round.id; let i = $index) {
+          <img #img [src]="imageSrc(round)" [alt]="round.sport + ' players'" draggable="false"
+               (load)="onImageLoad(round, img)" (error)="onImageError(round)" [class.active]="i === s.roundIndex">
+        }
+        @if (s.marker) {
+          <div class="marker" [style.left.%]="s.marker.x * 100" [style.top.%]="s.marker.y * 100">
+            <span class="ring"></span>
+            <span class="dot"><mat-icon>sports_soccer</mat-icon></span>
+          </div>
+        }
+      </div>
+
+      @if (s.stage === 'submitting') {
+        <div class="submitting">
+          <mat-spinner diameter="40"></mat-spinner>
+          <strong>Placing your 1 € bid…</strong>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Done ------------------------------------------------------------------ -->
+  @case ('done') {
+    <div class="screen done">
+      <div class="confetti" aria-hidden="true">
+        @for (p of confetti; track $index) {
+          <i [style.left.%]="p.left" [style.background]="p.color" [style.width.px]="p.size" [style.height.px]="p.size * 1.6"
+             [style.animation-delay.s]="p.delay" [style.animation-duration.s]="p.duration"></i>
+        }
+      </div>
+
+      <div class="done-hero">
+        <div class="check"><mat-icon>check</mat-icon></div>
+        <h1>Congratulations!</h1>
+        <p>
+          You’ve completed your bid of <strong class="money">1 EUR</strong> for the
+          {{ prizeNoun(s.offer.categoryId) }} at <strong>{{ s.offer.address }}, {{ s.offer.city }}</strong>.
+        </p>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-row">
+          <div>
+            <span class="lbl">Ticket</span>
+            <strong>{{ s.result.ticketNumber }}</strong>
+          </div>
+          <div class="right">
+            <span class="lbl">Bid</span>
+            <strong class="money">1.00 €</strong>
+          </div>
+        </div>
+        <div class="ticket-cut"></div>
+        <div class="ticket-draw">
+          <mat-icon>event_available</mat-icon>
+          <div>
+            <span class="lbl">The winner will be drawn on</span>
+            <strong>{{ s.result.drawDate | ordinalDate }}</strong>
+          </div>
+        </div>
+        <p class="ticket-note">We’ll send you a notification as soon as the winner is drawn. Good luck!</p>
+      </div>
+
+      <div class="bottom-cta">
+        <button mat-flat-button class="btn btn-play btn-block" (click)="goHome()">
+          Back to home
+        </button>
+        <button mat-button class="btn btn-block link-btn" (click)="goToActivity()">View my bids</button>
+      </div>
+    </div>
+  }
+}

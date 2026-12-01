@@ -1,0 +1,14 @@
+<nav class="pill-nav" aria-label="Main navigation">
+  @for (item of items; track item.link) {
+    <a class="nav-item"
+       matRipple
+       [matRippleCentered]="true"
+       [routerLink]="item.link"
+       routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: item.exact }"
+       [attr.aria-label]="item.label">
+      <mat-icon>{{ item.icon }}</mat-icon>
+      <span class="label">{{ item.label }}</span>
+    </a>
+  }
+</nav>

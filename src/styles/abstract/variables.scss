@@ -1,0 +1,18 @@
+$smaller-dimension: 0.25rem;
+$small-dimension: 0.5rem;
+$medium-dimension: 0.7rem;
+$standard-dimension: 1rem;
+$large-dimension: 1.5rem;
+$dimensions: (
+    none: 0rem,
+    smaller: $smaller-dimension,
+    small: $small-dimension,
+    standard: $standard-dimension,
+    medium: $medium-dimension,
+    large: $large-dimension,
+);
+
+$modifiers: left, right, top, bottom, inline, block;
+$absolute-positions: left, right, top, bottom;
+
+$border-positions: left, right, top, bottom;

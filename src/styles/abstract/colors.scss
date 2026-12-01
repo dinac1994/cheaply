@@ -1,0 +1,16 @@
+// Brand tokens. Exposed as CSS custom properties in styles.scss so components can use var(--c-*).
+$brand-1: #5b3df5;
+$brand-2: #8b5cf6;
+$brand-gradient: linear-gradient(135deg, $brand-1 0%, $brand-2 100%);
+
+$money-1: #0fb981;
+$money-2: #34d399;
+$money-gradient: linear-gradient(135deg, $money-1 0%, $money-2 100%);
+
+$ink: #14142b;
+$ink-soft: #5c5f7a;
+$ink-muted: #9a9cb5;
+$surface: #ffffff;
+$background: #f4f4fb;
+$line: #ececf5;
+$warn: #f43f5e;

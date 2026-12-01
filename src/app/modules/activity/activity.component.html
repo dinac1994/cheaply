@@ -1,0 +1,59 @@
+<app-page-header title="Activity" subtitle="Your bids and draws" [showBack]="false">
+  <app-notification-bell></app-notification-bell>
+</app-page-header>
+
+@if (vm$ | async; as vm) {
+  <section class="stats">
+    <div class="stat card-surface">
+      <mat-icon>confirmation_number</mat-icon>
+      <strong>{{ vm.total }}</strong>
+      <span>Bids placed</span>
+    </div>
+    <div class="stat card-surface">
+      <mat-icon>hourglass_top</mat-icon>
+      <strong>{{ vm.pending }}</strong>
+      <span>Awaiting draw</span>
+    </div>
+    <div class="stat card-surface">
+      <mat-icon>euro</mat-icon>
+      <strong>{{ vm.spent }} €</strong>
+      <span>Total spent</span>
+    </div>
+  </section>
+
+  <div class="filter">
+    <mat-button-toggle-group [value]="filter$ | async" (change)="filter$.next($event.value)" hideSingleSelectionIndicator>
+      <mat-button-toggle value="ALL">All</mat-button-toggle>
+      <mat-button-toggle value="PENDING">Upcoming</mat-button-toggle>
+      <mat-button-toggle value="DRAWN">Drawn</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <section class="list">
+    @for (a of vm.items; track a.id; let i = $index) {
+      <div class="bid card-surface anim-fade-up" [class]="'anim-delay-' + (i < 10 ? i + 1 : 10)">
+        <div class="bid-icon" [class.drawn]="a.status === 'DRAWN'"><mat-icon>{{ a.icon }}</mat-icon></div>
+        <div class="bid-text">
+          <strong>{{ a.offerTitle }}</strong>
+          <span>{{ a.address }}</span>
+          <span class="meta">Ticket {{ a.ticketNumber }} · {{ a.playedAt | date: 'MMM d, HH:mm' }}</span>
+        </div>
+        <div class="bid-status">
+          @if (a.status === 'PENDING') {
+            <span class="badge pending">Draw {{ a.drawDate | relativeDraw }}</span>
+          } @else {
+            <span class="badge drawn">Drawn</span>
+          }
+          <span class="price-pill">1 EUR</span>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty">
+        <mat-icon>inbox</mat-icon>
+        <span>Nothing here yet</span>
+      </div>
+    }
+  </section>
+} @else {
+  <div class="loading"><mat-spinner diameter="36"></mat-spinner></div>
+}

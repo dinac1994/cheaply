@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "api": {
+    "url": "http://localhost:8080",
+    "contextRoot": "cheaply"
+  },
+  "useMocks": true
+}

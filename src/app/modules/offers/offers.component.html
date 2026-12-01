@@ -1,0 +1,77 @@
+@let category = category$ | async;
+@let offers = offers$ | async;
+
+<app-page-header [title]="category?.title" [subtitle]="category ? (category.subtitle + ' · 1 € per play') : ''">
+  <app-notification-bell></app-notification-bell>
+</app-page-header>
+
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="pill-search">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" placeholder="Search by address" autocomplete="off">
+    @if (searchControl.value) {
+      <button matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    } @else {
+      <mat-icon matSuffix>tune</mat-icon>
+    }
+  </mat-form-field>
+
+  <mat-chip-listbox class="sort-chips hide-scrollbar" hideSingleSelectionIndicator [value]="sort$ | async" (change)="$event.value && setSort($event.value)">
+    @for (option of sortOptions; track option.value) {
+      <mat-chip-option [value]="option.value" [selectable]="true">
+        <mat-icon matChipAvatar>{{ option.icon }}</mat-icon>
+        {{ option.label }}
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+</div>
+
+<section class="list">
+  @if (offers === null) {
+    @for (s of skeletons; track s) {
+      <div class="offer-card skeleton card-surface">
+        <div class="sk sk-thumb"></div>
+        <div class="sk-lines">
+          <div class="sk sk-line w70"></div>
+          <div class="sk sk-line w50"></div>
+          <div class="sk sk-line w30"></div>
+        </div>
+      </div>
+    }
+  } @else {
+    <p class="result-count">{{ offers.length }} {{ offers.length === 1 ? 'prize' : 'prizes' }} near you</p>
+
+    @for (offer of offers; track offer.id; let i = $index) {
+      <mat-card class="offer-card anim-fade-up" [class]="'anim-delay-' + (i < 10 ? i + 1 : 10)" appearance="raised">
+        <div class="thumb"
+             [style.background]="category ? 'linear-gradient(135deg,' + category.accent[0] + ',' + category.accent[1] + ')' : null">
+          <mat-icon>{{ offer.icon }}</mat-icon>
+          <span class="distance">{{ offer.distanceKm > 0 ? (offer.distanceKm | number: '1.0-1') + ' km' : 'Online' }}</span>
+        </div>
+
+        <div class="info">
+          <strong class="address">{{ offer.address }}</strong>
+          <span class="city">{{ offer.city }} · {{ offer.title }}</span>
+          <div class="meta">
+            <span class="price-pill"><mat-icon>bolt</mat-icon>1 EUR</span>
+            <span class="draw"><mat-icon>event</mat-icon>{{ offer.drawDate | relativeDraw }}</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button mat-flat-button class="btn btn-ghost" (click)="details(offer)">Details</button>
+          <button mat-flat-button class="btn btn-play" (click)="play(offer)">Play</button>
+        </div>
+      </mat-card>
+    } @empty {
+      <div class="empty">
+        <mat-icon>search_off</mat-icon>
+        <strong>No prizes at that address</strong>
+        <span>Try another street or clear the search.</span>
+        <button mat-flat-button class="btn btn-ghost" (click)="clearSearch()">Clear search</button>
+      </div>
+    }
+  }
+</section>

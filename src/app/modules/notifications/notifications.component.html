@@ -1,0 +1,36 @@
+@let unread = (unreadCount$ | async) ?? 0;
+<app-page-header title="Notifications" [subtitle]="unread > 0 ? unread + ' unread' : 'You’re all caught up'"></app-page-header>
+
+<section class="list">
+  @if (notifications$ | async; as notifications) {
+    <span class="group-label">Draw results</span>
+    @for (n of notifications; track n.id; let i = $index) {
+      <button class="notification card-surface anim-fade-up" [class]="'anim-delay-' + (i + 1)" [class.unread]="!n.read"
+              matRipple (click)="open(n)">
+        <div class="n-icon">
+          <mat-icon>emoji_events</mat-icon>
+        </div>
+        <div class="n-text">
+          <strong>{{ n.title }}</strong>
+          <span class="preview"><mat-icon>{{ n.icon }}</mat-icon>{{ n.preview }}</span>
+          <span class="time">{{ n.createdAt | date: 'MMM d · HH:mm' }}</span>
+        </div>
+        @if (!n.read) {
+          <span class="dot" aria-label="Unread"></span>
+        }
+      </button>
+    } @empty {
+      <div class="empty">
+        <mat-icon>notifications_off</mat-icon>
+        <span>No notifications yet</span>
+      </div>
+    }
+
+    <div class="tip">
+      <mat-icon>tips_and_updates</mat-icon>
+      <span>We notify you every time a winner is drawn for a game you played.</span>
+    </div>
+  } @else {
+    <div class="loading"><mat-spinner diameter="36"></mat-spinner></div>
+  }
+</section>

@@ -1,0 +1,48 @@
+<app-page-header title="Account" [showBack]="false"></app-page-header>
+
+@if (user$ | async; as user) {
+  <section class="profile anim-fade-up">
+    <div class="avatar">{{ user.fullName.charAt(0) }}</div>
+    <div class="who">
+      <strong>{{ user.fullName }}</strong>
+      <span>&#64;{{ user.username }} · {{ user.city }}</span>
+      <small>Member since {{ user.memberSince | date: 'MMMM y' }}</small>
+    </div>
+  </section>
+
+  <section class="wallet anim-fade-up anim-delay-1">
+    <div>
+      <span class="lbl">Wallet balance</span>
+      <strong>€{{ user.balance | number: '1.2-2' }}</strong>
+      <small>Enough for {{ user.balance | number: '1.0-0' }} more plays</small>
+    </div>
+    <button class="top-up" matRipple><mat-icon>add</mat-icon>Top up</button>
+  </section>
+
+  <section class="numbers anim-fade-up anim-delay-2">
+    <div class="num card-surface"><strong>{{ user.gamesPlayed }}</strong><span>Games played</span></div>
+    <div class="num card-surface"><strong>{{ user.activeBids }}</strong><span>Active bids</span></div>
+  </section>
+
+  <section class="menu card-surface anim-fade-up anim-delay-3">
+    <div class="menu-row">
+      <mat-icon>notifications_active</mat-icon>
+      <span class="label">Draw notifications</span>
+      <mat-slide-toggle [checked]="true" aria-label="Draw notifications"></mat-slide-toggle>
+    </div>
+    @for (item of menu; track item.label) {
+      <div class="menu-row" matRipple>
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span class="label">{{ item.label }}</span>
+        @if (item.hint) {
+          <span class="hint">{{ item.hint }}</span>
+        }
+        <mat-icon class="chev">chevron_right</mat-icon>
+      </div>
+    }
+  </section>
+
+  <button class="logout" matRipple><mat-icon>logout</mat-icon>Sign out</button>
+} @else {
+  <div class="loading"><mat-spinner diameter="36"></mat-spinner></div>
+}

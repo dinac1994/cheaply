@@ -1,0 +1,33 @@
+@use 'abstract/colors' as c;
+
+.bell {
+  width: 46px;
+  height: 46px;
+  background: c.$surface;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(20, 20, 43, .07);
+
+  mat-icon {
+    color: c.$ink;
+  }
+
+  ::ng-deep .mat-badge-content {
+    background: c.$warn;
+    color: #fff;
+    right: -4px !important;
+    top: -4px !important;
+  }
+}
+
+.has-unread mat-icon {
+  animation: ring 2.4s ease-in-out 1s infinite;
+  transform-origin: 50% 10%;
+}
+
+@keyframes ring {
+  0%, 80%, 100% { transform: rotate(0); }
+  84% { transform: rotate(14deg); }
+  88% { transform: rotate(-12deg); }
+  92% { transform: rotate(8deg); }
+  96% { transform: rotate(-4deg); }
+}

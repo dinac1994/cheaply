@@ -1,0 +1,129 @@
+@use 'abstract/colors' as c;
+
+:host {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  padding: 28px 24px 22px;
+  text-align: center;
+  color: #fff;
+  background: c.$brand-gradient;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto -30% -60% -30%;
+    height: 120px;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .25), transparent);
+  }
+
+  h2 {
+    color: #fff;
+    margin: 6px 0 0;
+    font-size: 1.45rem;
+  }
+}
+
+.trophy {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .18);
+  animation: pop-in .5s ease both;
+
+  mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: #ffd166;
+  }
+}
+
+.eyebrow {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .85;
+}
+
+mat-dialog-content {
+  padding-top: 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.winner-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f1f0fe;
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #fff;
+    background: c.$brand-gradient;
+  }
+
+  .label {
+    display: block;
+    font-size: .7rem;
+    color: c.$ink-muted;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  strong {
+    color: c.$ink;
+  }
+}
+
+.prize {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  mat-icon {
+    color: c.$money-1;
+    background: rgba(16, 185, 129, .12);
+    border-radius: 12px;
+    padding: 8px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  strong {
+    display: block;
+    color: c.$ink;
+    font-size: .95rem;
+  }
+
+  span {
+    font-size: .8rem;
+    color: c.$ink-soft;
+  }
+}
+
+.message {
+  color: c.$ink-soft;
+  line-height: 1.55;
+  font-size: .9rem;
+}
+
+mat-dialog-actions {
+  padding: 8px 24px 24px !important;
+}

@@ -1,0 +1,99 @@
+@use '@angular/material' as mat;
+@use './themes/default-theme' as theme;
+@use './abstract/colors' as c;
+@use './abstract/mixins' as m;
+
+@import './layout/containers.scss';
+@import './layout/dimensions.scss';
+@import './base/animations.scss';
+@import './base/typography.scss';
+@import './base/utils.scss';
+
+@include mat.core();
+
+html {
+  @include mat.all-component-themes(theme.$default-theme);
+
+  --c-brand-1: #{c.$brand-1};
+  --c-brand-2: #{c.$brand-2};
+  --c-ink: #{c.$ink};
+  --c-ink-soft: #{c.$ink-soft};
+  --c-ink-muted: #{c.$ink-muted};
+  --c-surface: #{c.$surface};
+  --c-background: #{c.$background};
+  --c-line: #{c.$line};
+  --c-money: #{c.$money-1};
+  --c-warn: #{c.$warn};
+
+  --app-max-width: 480px;
+  --nav-height: 68px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  // Material overrides
+  --mdc-dialog-container-shape: 28px;
+  --mdc-outlined-card-container-shape: 20px;
+  --mdc-elevated-card-container-shape: 20px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', Roboto, sans-serif;
+  background: #e7e6f3;
+  color: c.$ink;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+* {
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+// Search field (pill) --------------------------------------------------
+.pill-search {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: 16px !important;
+    background: c.$surface;
+    box-shadow: 0 1px 2px rgba(20, 20, 43, .04), 0 6px 18px rgba(20, 20, 43, .05);
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: transparent !important;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+
+  mat-icon {
+    color: c.$ink-muted;
+  }
+}
+
+// Dialogs ---------------------------------------------------------------
+.cheaply-dialog .mat-mdc-dialog-surface {
+  border-radius: 28px !important;
+  overflow: hidden;
+}
+
+.mat-badge-content {
+  font-weight: 800 !important;
+}
