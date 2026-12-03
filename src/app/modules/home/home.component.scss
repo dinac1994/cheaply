@@ -453,3 +453,59 @@
   font-size: .72rem;
   color: c.$ink-muted;
 }
+
+// Simulate game -------------------------------------------------------
+.simulate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 16px;
+  border: 1.5px dashed #c4b5fd;
+  background: linear-gradient(135deg, #faf8ff, #f3efff);
+
+  .sim-icon {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: c.$brand-gradient;
+    box-shadow: 0 8px 18px rgba(91, 61, 245, .3);
+
+    mat-icon {
+      color: #fff;
+    }
+  }
+
+  .sim-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      color: c.$ink;
+      font-size: .98rem;
+    }
+
+    span {
+      font-size: .78rem;
+      color: c.$ink-soft;
+      line-height: 1.35;
+    }
+
+    em {
+      margin-top: 4px;
+      font-style: normal;
+      font-size: .7rem;
+      font-weight: 800;
+      color: c.$brand-1;
+    }
+  }
+
+  .sim-go {
+    color: c.$brand-1;
+  }
+}

@@ -26,7 +26,7 @@ interface ResultsVm {
   you: ApiPlayerStanding;
 }
 
-/** Temporary demo page: shows the user how the winner of a game is calculated from everybody's guesses. */
+/** Temporary demo page for the simulated game: shows how the winner is calculated from everybody's guesses. */
 @Component({
   selector: 'app-game-results',
   standalone: true,
@@ -46,7 +46,7 @@ export class GameResultsComponent {
   readonly vm$: Observable<ResultsVm> = this._offerId.pipe(
     switchMap(id => combineLatest({
       offer: this._remote.offer.getById(id),
-      results: this._remote.game.results(id)
+      results: this._remote.game.simulationResults(id)
     })),
     map(({ offer, results }) => ({
       offer,
@@ -108,7 +108,7 @@ export class GameResultsComponent {
   }
 
   playAgain(offerId: string) {
-    this._router.navigate(['/', routePaths.play, offerId]);
+    this._router.navigate(['/', routePaths.simulate, offerId]);
   }
 
 }

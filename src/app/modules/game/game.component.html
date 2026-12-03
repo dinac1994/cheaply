@@ -29,26 +29,32 @@
     <div class="screen intro">
       <div class="top-bar">
         <button mat-icon-button class="round-btn" (click)="exit()" aria-label="Close"><mat-icon>close</mat-icon></button>
-        <span class="price-pill">1 EUR bid</span>
+        @if (s.mode === 'simulation') {
+          <span class="sim-pill"><mat-icon>science</mat-icon>Free simulation</span>
+        } @else {
+          <span class="price-pill">1 EUR bid</span>
+        }
       </div>
 
       <div class="intro-hero anim-fade-up">
         <div class="ball"><mat-icon>sports_soccer</mat-icon></div>
         <h1>Find the ball</h1>
-        <p class="text-soft">Win your shot at the jackpot in under a minute.</p>
+        <p class="text-soft">
+          {{ s.mode === 'simulation' ? 'Practice against 4 simulated players. No bid, no cost.' : 'Win your shot at the jackpot in under a minute.' }}
+        </p>
       </div>
 
       <div class="playing-for card-surface anim-fade-up anim-delay-1">
         <div class="pf-icon"><mat-icon>{{ s.offer.icon }}</mat-icon></div>
         <div class="pf-text">
-          <span>You are playing for</span>
+          <span>{{ s.mode === 'simulation' ? 'Simulated game for' : 'You are playing for' }}</span>
           <strong>{{ s.offer.address }}, {{ s.offer.city }}</strong>
           <small>{{ s.offer.title }} · worth €{{ s.offer.marketValue | number: '1.0-0' }}</small>
         </div>
       </div>
 
       <ol class="how">
-        @for (step of instructions; track step.title; let i = $index) {
+        @for (step of instructions[s.mode]; track step.title; let i = $index) {
           <li class="anim-fade-up" [class]="'anim-delay-' + (i + 2)">
             <div class="how-icon"><mat-icon>{{ step.icon }}</mat-icon></div>
             <div>
@@ -92,13 +98,15 @@
         @if (reveal) {
           <mat-icon>sports_soccer</mat-icon> You were <strong>{{ yourDistance(reveal) | number: '1.0-0' }} px</strong> from the ball
         } @else if (s.marker) {
-          <mat-icon>open_with</mat-icon> Tap again to adjust, then submit
+          <mat-icon>pan_tool_alt</mat-icon> Drag the ball to adjust, then submit
         } @else {
           <mat-icon>touch_app</mat-icon> Tap where you think the ball is
         }
       </p>
 
-      <div class="stage" #stage (pointerup)="onTap($event, stage)" [class.locked]="!!reveal || s.checking"
+      <div class="stage" #stage [class.locked]="!!reveal || s.checking" [class.dragging]="dragging"
+           (pointerdown)="onPointerDown($event, stage)" (pointermove)="onPointerMove($event, stage)"
+           (pointerup)="onPointerUp($event, stage)" (pointercancel)="onPointerUp($event, stage)"
            [style.aspect-ratio]="aspectRatios[round.id] ?? 0.7"
            [style.--stage-ratio]="aspectRatios[round.id] ?? 0.7">
         @for (r of s.game.rounds; track r.id; let i = $index) {
@@ -125,9 +133,10 @@
         }
 
         @if (s.marker) {
-          <div class="marker" [class.settled]="!!reveal" [style.left.%]="s.marker.x * 100" [style.top.%]="s.marker.y * 100">
+          <div class="marker" [class.settled]="!!reveal" [class.dragging]="dragging"
+               [style.left.%]="s.marker.x * 100" [style.top.%]="s.marker.y * 100">
             <span class="ring"></span>
-            <span class="dot"></span>
+            <span class="dot"><mat-icon>sports_soccer</mat-icon></span>
             @if (reveal) {
               <span class="tag">You</span>
             }
@@ -179,6 +188,25 @@
         }
       </div>
 
+      @if (s.mode === 'simulation') {
+        <div class="done-hero">
+          <div class="check"><mat-icon>flag</mat-icon></div>
+          <h1>Simulation complete!</h1>
+          <p>
+            You played all three photos against 4 simulated players.
+            See who won and how the winner is calculated.
+          </p>
+        </div>
+        <p class="sim-note"><mat-icon>info</mat-icon>This was a practice game. No bid was placed and nothing was charged.</p>
+
+        <div class="bottom-cta">
+          <button mat-flat-button class="btn btn-play btn-block" (click)="goToResults(s.offer.id)">
+            <mat-icon>leaderboard</mat-icon>
+            See how the winner is picked
+          </button>
+          <button mat-button class="btn btn-block link-btn" (click)="goHome()">Back to home</button>
+        </div>
+      } @else {
       <div class="done-hero">
         <div class="check"><mat-icon>check</mat-icon></div>
         <h1>Congratulations!</h1>
@@ -214,12 +242,9 @@
         <button mat-flat-button class="btn btn-play btn-block" (click)="goHome()">
           Back to home
         </button>
-        <button mat-flat-button class="btn btn-ghost btn-block" (click)="goToResults(s.offer.id)">
-          <mat-icon>leaderboard</mat-icon>
-          See how the winner is picked
-        </button>
         <button mat-button class="btn btn-block link-btn" (click)="goToActivity()">View my bids</button>
       </div>
+      }
     </div>
   }
 }

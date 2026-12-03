@@ -8,8 +8,12 @@ import { ActivityService } from '../../shared/services/activity.service';
 
 export type GameStage = 'loading' | 'intro' | 'playing' | 'submitting' | 'done' | 'error';
 
+/** regular = real 1 € bid, guesses stay secret; simulation = free, against 4 simulated players, guesses revealed */
+export type GameMode = 'regular' | 'simulation';
+
 export interface GameState {
   stage: GameStage;
+  mode: GameMode;
   offer: ApiOffer;
   game: ApiGame;
   roundIndex: number;
@@ -24,6 +28,7 @@ export interface GameState {
 
 const INITIAL_STATE: GameState = {
   stage: 'loading',
+  mode: 'regular',
   offer: null,
   game: null,
   roundIndex: 0,
@@ -55,8 +60,8 @@ export class GameService implements OnDestroy {
     private readonly _activityService: ActivityService
   ) {}
 
-  load(offerId: string) {
-    this._state.next(INITIAL_STATE);
+  load(offerId: string, mode: GameMode) {
+    this._state.next({ ...INITIAL_STATE, mode });
     forkJoin({
       offer: this._remote.offer.getById(offerId),
       game: this._remote.game.start(offerId)
@@ -79,26 +84,43 @@ export class GameService implements OnDestroy {
     this._patch({ marker: { x, y } });
   }
 
-  /** Locks in the current guess and reveals the round. */
+  /**
+   * Locks in the current guess.
+   * Regular game: goes straight on to the next photo. Simulation: reveals the ball and the other players' guesses first.
+   */
   submitGuess() {
-    const { game, offer, roundIndex, marker, checking, reveal } = this.state;
+    const { game, offer, roundIndex, marker, checking, reveal, mode } = this.state;
     if (!marker || checking || reveal) {
       return;
     }
     this._patch({ checking: true });
-    this._remote.game.guess({ offerId: offer.id, gameId: game.id, roundId: game.rounds[roundIndex].id, ...marker })
-      .pipe(takeUntil(this._destroy))
-      .subscribe({
+    const request = { offerId: offer.id, gameId: game.id, roundId: game.rounds[roundIndex].id, ...marker };
+
+    if (mode === 'simulation') {
+      this._remote.game.simulateGuess(request).pipe(takeUntil(this._destroy)).subscribe({
         next: result => this._patch({ checking: false, reveal: result }),
         error: () => this._patch({ checking: false })
       });
+      return;
+    }
+    this._remote.game.guess(request).pipe(takeUntil(this._destroy)).subscribe({
+      next: () => {
+        this._patch({ checking: false });
+        this._advance();
+      },
+      error: () => this._patch({ checking: false })
+    });
   }
 
-  /** After the reveal: next photo, or place the bid after the last one. */
+  /** Simulation, after the reveal: next photo, or finish after the last one. */
   next() {
     if (!this.state.reveal) {
       return;
     }
+    this._advance();
+  }
+
+  private _advance() {
     if (this.isLastRound) {
       this._complete();
       return;
@@ -107,7 +129,11 @@ export class GameService implements OnDestroy {
   }
 
   private _complete() {
-    const { game, offer } = this.state;
+    const { game, offer, mode } = this.state;
+    if (mode === 'simulation') {
+      this._patch({ stage: 'done' }); // practice only - no bid is placed
+      return;
+    }
     this._patch({ stage: 'submitting' });
     this._remote.game.complete(game.id, offer.id).pipe(takeUntil(this._destroy)).subscribe(result => {
       this._activityService.addBid(offer, result);

@@ -1,12 +1,12 @@
-<app-page-header title="How the winner is picked" subtitle="Game results" fallbackUrl="/"></app-page-header>
+<app-page-header title="How the winner is picked" subtitle="Simulated game" fallbackUrl="/"></app-page-header>
 
 @if (vm$ | async; as vm) {
   @if (vm.winner) {
     <div class="content">
       <p class="demo-banner anim-fade-up">
         <mat-icon>science</mat-icon>
-        <span>Demo preview. In the real app the winner is announced on <strong>{{ vm.offer.drawDate | ordinalDate }}</strong>.
-          This page shows how it is calculated.</span>
+        <span>Simulated game. In a real game the winner is announced on the draw date, for this prize
+          <strong>{{ vm.offer.drawDate | ordinalDate }}</strong>. This page shows how the winner is calculated.</span>
       </p>
 
       <!-- Winner -->
@@ -140,14 +140,14 @@
 
       <div class="actions">
         <button mat-flat-button class="btn btn-play btn-block" (click)="goHome()">Back to home</button>
-        <button mat-button class="btn btn-block" (click)="playAgain(vm.offer.id)">Play this game again</button>
+        <button mat-button class="btn btn-block" (click)="playAgain(vm.offer.id)">Simulate again</button>
       </div>
     </div>
   } @else {
     <div class="empty">
       <mat-icon>sports_soccer</mat-icon>
       <strong>No results yet</strong>
-      <span>Play this game first to see how the winner is calculated.</span>
+      <span>Play a simulated game first to see how the winner is calculated.</span>
       <button mat-flat-button class="btn btn-play" (click)="playAgain(vm.offer.id)">Play now</button>
     </div>
   }

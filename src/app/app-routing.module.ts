@@ -16,6 +16,7 @@ export const routePaths = {
   login: 'login',
   category: 'category',
   play: 'play',
+  simulate: 'simulate',
   activity: 'activity',
   account: 'account',
   about: 'about',
@@ -25,6 +26,8 @@ export const routePaths = {
 /** Route data flag - hides the bottom pill navigation (e.g. while playing). */
 export interface AppRouteData {
   hideNav?: boolean;
+  /** Game routes: 'simulation' plays against simulated players and reveals their guesses */
+  mode?: 'regular' | 'simulation';
 }
 
 const routes: Routes = [
@@ -35,8 +38,9 @@ const routes: Routes = [
     children: [
       { path: routePaths.home, component: HomeComponent, pathMatch: 'full' },
       { path: [routePaths.category, ':categoryId'].join('/'), component: OffersComponent },
-      { path: [routePaths.play, ':offerId'].join('/'), component: GameComponent, data: { hideNav: true } as AppRouteData },
-      { path: [routePaths.play, ':offerId', 'results'].join('/'), component: GameResultsComponent },
+      { path: [routePaths.play, ':offerId'].join('/'), component: GameComponent, data: { hideNav: true, mode: 'regular' } as AppRouteData },
+      { path: [routePaths.simulate, ':offerId'].join('/'), component: GameComponent, data: { hideNav: true, mode: 'simulation' } as AppRouteData },
+      { path: [routePaths.simulate, ':offerId', 'results'].join('/'), component: GameResultsComponent },
       { path: routePaths.activity, component: ActivityComponent },
       { path: routePaths.account, component: AccountComponent },
       { path: routePaths.about, component: AboutComponent },

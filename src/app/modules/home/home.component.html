@@ -49,6 +49,18 @@
     }
   </section>
 
+  <!-- Simulate game -->
+  <section class="simulate card-surface pressable anim-fade-up anim-delay-4" matRipple
+           [routerLink]="['/', routePaths.simulate, vm.featured.id]">
+    <div class="sim-icon"><mat-icon>science</mat-icon></div>
+    <div class="sim-text">
+      <strong>Simulate game</strong>
+      <span>Play against 4 simulated players, see everyone’s guesses and how the winner is picked.</span>
+      <em>Free · no bid</em>
+    </div>
+    <mat-icon class="sim-go">arrow_forward</mat-icon>
+  </section>
+
   <!-- Categories -->
   <section class="block anim-fade-up anim-delay-4">
     <div class="block-head">

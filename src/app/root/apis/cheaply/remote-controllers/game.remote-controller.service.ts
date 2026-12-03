@@ -13,6 +13,9 @@ import { OFFERS_MOCK } from '../mocks/offers.mock';
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 
+/** Simulated games are stored apart from real ones, so they never mix. */
+const simulationKey = (offerId: string) => `simulation:${offerId}`;
+
 @Injectable({ providedIn: 'root' })
 export class GameRemoteControllerService {
 
@@ -32,12 +35,22 @@ export class GameRemoteControllerService {
     return this._apiService.post<ApiGame>([this._endpoint, 'start'].join('/'), { offerId });
   }
 
-  /** Submits one round's guess; the answer reveals the ball and everybody's guesses for that round. */
+  /** Regular game: submits one round's guess. Nothing about the ball or other players is revealed. */
   guess(request: ApiGuessRequest) {
     if (this._configService.config.useMocks) {
-      return mockResponse<ApiRoundReveal>(this._mockGuess(request), 700);
+      const roundIndex = GAME_ROUNDS_MOCK.findIndex(r => r.id === request.roundId);
+      this._guessStore.saveGuess(request.offerId, this._authService.currentUser.id, roundIndex, request.x, request.y);
+      return mockResponse<{ accepted: boolean }>({ accepted: true }, 450);
     }
-    return this._apiService.post<ApiRoundReveal>([this._endpoint, request.gameId, 'guess'].join('/'), request);
+    return this._apiService.post<{ accepted: boolean }>([this._endpoint, request.gameId, 'guess'].join('/'), request);
+  }
+
+  /** Simulated game: submits one round's guess; the answer reveals the ball and everybody's guesses for that round. */
+  simulateGuess(request: ApiGuessRequest) {
+    if (this._configService.config.useMocks) {
+      return mockResponse<ApiRoundReveal>(this._mockSimulatedGuess(request), 700);
+    }
+    return this._apiService.post<ApiRoundReveal>(['simulation', request.gameId, 'guess'].join('/'), request);
   }
 
   complete(gameId: string, offerId: string) {
@@ -55,24 +68,24 @@ export class GameRemoteControllerService {
     return this._apiService.post<ApiBidResult>([this._endpoint, gameId, 'complete'].join('/'), {});
   }
 
-  /** Scores every complete entry of a game and picks the winner. */
-  results(offerId: string) {
+  /** Simulated game: scores every complete entry and picks the winner. */
+  simulationResults(offerId: string) {
     if (this._configService.config.useMocks) {
       return mockResponse<ApiGameResults>(this._mockResults(offerId), 600);
     }
-    return this._apiService.get<ApiGameResults>([this._endpoint, 'offer', offerId, 'results'].join('/'));
+    return this._apiService.get<ApiGameResults>(['simulation', 'offer', offerId, 'results'].join('/'));
   }
 
   // Mock backend ---------------------------------------------------------------------------------------------
 
-  private _mockGuess({ offerId, roundId, x, y }: ApiGuessRequest): ApiRoundReveal {
+  private _mockSimulatedGuess({ offerId, roundId, x, y }: ApiGuessRequest): ApiRoundReveal {
     const roundIndex = GAME_ROUNDS_MOCK.findIndex(r => r.id === roundId);
     const round = GAME_ROUNDS_MOCK[roundIndex];
     const ball = BALL_POSITIONS_MOCK[roundId];
     const userId = this._authService.currentUser.id;
 
     const yours: ApiPoint = { x: round3(x), y: round3(y) };
-    this._guessStore.saveGuess(offerId, userId, roundIndex, yours.x, yours.y);
+    this._guessStore.saveGuess(simulationKey(offerId), userId, roundIndex, yours.x, yours.y);
     const yourDistance = distancePx(yours, ball, round);
 
     const guesses = [{ ...this._player(userId), ...yours, distancePx: yourDistance }];
@@ -81,7 +94,7 @@ export class GameRemoteControllerService {
     for (const bot of bots) {
       const toBeat = Math.min(...guesses.map(g => g.distancePx));
       const point = this._simulate(bot, round, ball, toBeat);
-      this._guessStore.saveGuess(offerId, bot.userId, roundIndex, point.x, point.y);
+      this._guessStore.saveGuess(simulationKey(offerId), bot.userId, roundIndex, point.x, point.y);
       guesses.push({ ...this._player(bot.userId), ...point, distancePx: distancePx(point, ball, round) });
     }
     // Keep the stored order stable for display: you first, then the bots as configured.
@@ -112,7 +125,7 @@ export class GameRemoteControllerService {
 
   private _mockResults(offerId: string): ApiGameResults {
     const rounds = GAME_ROUNDS_MOCK.map(r => ({ ...r, ball: BALL_POSITIONS_MOCK[r.id] }));
-    const complete = this._guessStore.entries(offerId)
+    const complete = this._guessStore.entries(simulationKey(offerId))
       .map((entry, order) => ({ entry, order }))
       .filter(({ entry }) => entry.guesses.filter(Boolean).length === rounds.length);
 

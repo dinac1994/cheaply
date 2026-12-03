@@ -10,7 +10,7 @@ export interface StoredEntry {
   guesses: StoredGuess[];
 }
 
-/** offerId -> entries, in submission order */
+/** game key (offerId, or "simulation:<offerId>") -> entries, in submission order */
 type GuessDb = Record<string, StoredEntry[]>;
 
 const STORAGE_KEY = 'cheaply.guesses';
@@ -22,18 +22,18 @@ const STORAGE_KEY = 'cheaply.guesses';
 @Injectable({ providedIn: 'root' })
 export class GuessStoreService {
 
-  entries(offerId: string): StoredEntry[] {
+  entries(gameKey: string): StoredEntry[] {
     // Entries from earlier demo builds (non-numeric ids) are ignored.
-    return (this._read()[offerId] ?? []).filter(e => isUserId(e.userId));
+    return (this._read()[gameKey] ?? []).filter(e => isUserId(e.userId));
   }
 
   /**
    * Saves one round's guess. Round 0 starts a fresh entry (playing the same game again overwrites the old guesses).
    * An entry keeps its original position in the list, which is the submission order used as the last tie-breaker.
    */
-  saveGuess(offerId: string, userId: string, roundIndex: number, x: number, y: number) {
+  saveGuess(gameKey: string, userId: string, roundIndex: number, x: number, y: number) {
     const db = this._read();
-    const list = (db[offerId] ?? []).filter(e => isUserId(e.userId));
+    const list = (db[gameKey] ?? []).filter(e => isUserId(e.userId));
     let entry = list.find(e => e.userId === userId);
     if (!entry) {
       entry = { userId, guesses: [] };
@@ -43,7 +43,7 @@ export class GuessStoreService {
       entry.guesses = [];
     }
     entry.guesses[roundIndex] = [round3(x), round3(y)];
-    db[offerId] = list;
+    db[gameKey] = list;
     this._write(db);
   }
 
