@@ -5,6 +5,8 @@ import { MatRippleModule } from '@angular/material/core';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RemoteCheaplyService } from '../../root/apis/cheaply/remote.cheaply.api.service';
+import { Router } from '@angular/router';
+import { AuthService } from '../../shared/services/auth.service';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
@@ -26,6 +28,15 @@ export class AccountComponent {
     { icon: 'support_agent', label: 'Help & support', hint: '' }
   ];
 
-  constructor(private readonly _remote: RemoteCheaplyService) {}
+  constructor(
+    private readonly _remote: RemoteCheaplyService,
+    private readonly _auth: AuthService,
+    private readonly _router: Router
+  ) {}
+
+  signOut() {
+    this._auth.logout();
+    this._router.navigate(['/login'], { replaceUrl: true });
+  }
 
 }

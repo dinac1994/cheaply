@@ -7,9 +7,13 @@ import { ActivityComponent } from './modules/activity/activity.component';
 import { AccountComponent } from './modules/account/account.component';
 import { AboutComponent } from './modules/about/about.component';
 import { NotificationsComponent } from './modules/notifications/notifications.component';
+import { GameResultsComponent } from './modules/game-results/game-results.component';
+import { LoginComponent } from './modules/login/login.component';
+import { authGuard, guestGuard } from './root/guards/auth.guard';
 
 export const routePaths = {
   home: '',
+  login: 'login',
   category: 'category',
   play: 'play',
   activity: 'activity',
@@ -24,13 +28,21 @@ export interface AppRouteData {
 }
 
 const routes: Routes = [
-  { path: routePaths.home, component: HomeComponent, pathMatch: 'full' },
-  { path: [routePaths.category, ':categoryId'].join('/'), component: OffersComponent },
-  { path: [routePaths.play, ':offerId'].join('/'), component: GameComponent, data: { hideNav: true } as AppRouteData },
-  { path: routePaths.activity, component: ActivityComponent },
-  { path: routePaths.account, component: AccountComponent },
-  { path: routePaths.about, component: AboutComponent },
-  { path: routePaths.notifications, component: NotificationsComponent },
+  { path: routePaths.login, component: LoginComponent, canActivate: [guestGuard], data: { hideNav: true } as AppRouteData },
+  {
+    path: '',
+    canActivateChild: [authGuard],
+    children: [
+      { path: routePaths.home, component: HomeComponent, pathMatch: 'full' },
+      { path: [routePaths.category, ':categoryId'].join('/'), component: OffersComponent },
+      { path: [routePaths.play, ':offerId'].join('/'), component: GameComponent, data: { hideNav: true } as AppRouteData },
+      { path: [routePaths.play, ':offerId', 'results'].join('/'), component: GameResultsComponent },
+      { path: routePaths.activity, component: ActivityComponent },
+      { path: routePaths.account, component: AccountComponent },
+      { path: routePaths.about, component: AboutComponent },
+      { path: routePaths.notifications, component: NotificationsComponent }
+    ]
+  },
   { path: '**', redirectTo: '' }
 ];
 

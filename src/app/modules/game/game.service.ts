@@ -1,24 +1,24 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, forkJoin, Subject, switchMap, take, takeUntil, timer } from 'rxjs';
+import { BehaviorSubject, forkJoin, Subject, takeUntil } from 'rxjs';
 import { RemoteCheaplyService } from '../../root/apis/cheaply/remote.cheaply.api.service';
-import { ApiGame } from '../../root/apis/cheaply/dto/api-game';
+import { ApiGame, ApiPoint, ApiRoundReveal } from '../../root/apis/cheaply/dto/api-game';
 import { ApiOffer } from '../../root/apis/cheaply/dto/api-offer';
 import { ApiBidResult } from '../../root/apis/cheaply/dto/api-bid-result';
 import { ActivityService } from '../../shared/services/activity.service';
 
 export type GameStage = 'loading' | 'intro' | 'playing' | 'submitting' | 'done' | 'error';
 
-export interface GuessMarker {
-  x: number;
-  y: number;
-}
-
 export interface GameState {
   stage: GameStage;
   offer: ApiOffer;
   game: ApiGame;
   roundIndex: number;
-  marker: GuessMarker;
+  /** The user's current (still adjustable) guess */
+  marker: ApiPoint;
+  /** Guess sent, waiting for the reveal */
+  checking: boolean;
+  /** Ball position + everybody's guesses, once the round's guess has been submitted */
+  reveal: ApiRoundReveal;
   result: ApiBidResult;
 }
 
@@ -28,11 +28,10 @@ const INITIAL_STATE: GameState = {
   game: null,
   roundIndex: 0,
   marker: null,
+  checking: false,
+  reveal: null,
   result: null
 };
-
-/** Pause after a tap, so the player sees where they guessed before the next photo appears. */
-const NEXT_ROUND_DELAY_MS = 750;
 
 @Injectable()
 export class GameService implements OnDestroy {
@@ -44,6 +43,11 @@ export class GameService implements OnDestroy {
 
   get state() {
     return this._state.value;
+  }
+
+  get isLastRound() {
+    const { game, roundIndex } = this.state;
+    return roundIndex >= game.rounds.length - 1;
   }
 
   constructor(
@@ -63,29 +67,43 @@ export class GameService implements OnDestroy {
   }
 
   start() {
-    this._patch({ stage: 'playing', roundIndex: 0, marker: null });
+    this._patch({ stage: 'playing', roundIndex: 0, marker: null, reveal: null, checking: false });
   }
 
-  /** x / y are relative (0..1) to the image */
-  guess(x: number, y: number) {
-    const { game, roundIndex, marker, stage } = this.state;
-    if (stage !== 'playing' || marker) {
-      return; // one guess per round
+  /** Places or moves the guess. x / y are relative (0..1) to the image. */
+  place(x: number, y: number) {
+    const { stage, checking, reveal } = this.state;
+    if (stage !== 'playing' || checking || reveal) {
+      return;
     }
     this._patch({ marker: { x, y } });
+  }
 
-    this._remote.game.guess({ gameId: game.id, roundId: game.rounds[roundIndex].id, x, y }).pipe(
-      switchMap(() => timer(NEXT_ROUND_DELAY_MS)),
-      take(1),
-      takeUntil(this._destroy)
-    ).subscribe(() => {
-      const isLast = roundIndex >= game.rounds.length - 1;
-      if (isLast) {
-        this._complete();
-        return;
-      }
-      this._patch({ roundIndex: roundIndex + 1, marker: null });
-    });
+  /** Locks in the current guess and reveals the round. */
+  submitGuess() {
+    const { game, offer, roundIndex, marker, checking, reveal } = this.state;
+    if (!marker || checking || reveal) {
+      return;
+    }
+    this._patch({ checking: true });
+    this._remote.game.guess({ offerId: offer.id, gameId: game.id, roundId: game.rounds[roundIndex].id, ...marker })
+      .pipe(takeUntil(this._destroy))
+      .subscribe({
+        next: result => this._patch({ checking: false, reveal: result }),
+        error: () => this._patch({ checking: false })
+      });
+  }
+
+  /** After the reveal: next photo, or place the bid after the last one. */
+  next() {
+    if (!this.state.reveal) {
+      return;
+    }
+    if (this.isLastRound) {
+      this._complete();
+      return;
+    }
+    this._patch({ roundIndex: this.state.roundIndex + 1, marker: null, reveal: null });
   }
 
   private _complete() {

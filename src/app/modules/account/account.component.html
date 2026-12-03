@@ -42,7 +42,7 @@
     }
   </section>
 
-  <button class="logout" matRipple><mat-icon>logout</mat-icon>Sign out</button>
+  <button class="logout" matRipple (click)="signOut()"><mat-icon>logout</mat-icon>Sign out</button>
 } @else {
   <div class="loading"><mat-spinner diameter="36"></mat-spinner></div>
 }

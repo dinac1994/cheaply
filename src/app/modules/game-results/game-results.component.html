@@ -1,0 +1,156 @@
+<app-page-header title="How the winner is picked" subtitle="Game results" fallbackUrl="/"></app-page-header>
+
+@if (vm$ | async; as vm) {
+  @if (vm.winner) {
+    <div class="content">
+      <p class="demo-banner anim-fade-up">
+        <mat-icon>science</mat-icon>
+        <span>Demo preview. In the real app the winner is announced on <strong>{{ vm.offer.drawDate | ordinalDate }}</strong>.
+          This page shows how it is calculated.</span>
+      </p>
+
+      <!-- Winner -->
+      <section class="winner anim-fade-up anim-delay-1" [style.--player]="vm.winner.color">
+        <div class="crown"><mat-icon>emoji_events</mat-icon></div>
+        <div class="avatar">{{ vm.winner.username.charAt(0).toUpperCase() }}</div>
+        <span class="label">Winner</span>
+        <h2>{{ vm.winner.isYou ? 'You win!' : vm.winner.username }}</h2>
+        <p class="prize"><mat-icon>{{ vm.offer.icon }}</mat-icon>{{ vm.offer.title }} · {{ vm.offer.address }}</p>
+        <div class="winner-total">
+          <strong>{{ vm.winner.total | number: '1.0-0' }} px</strong>
+          <span>total distance</span>
+        </div>
+        @if (vm.you && vm.winner.userId !== vm.you.userId) {
+          <p class="vs-you">You finished <strong>#{{ vm.you.rank }}</strong>, {{ (vm.you.total - vm.winner.total) | number: '1.0-0' }} px behind.</p>
+        }
+      </section>
+
+      <!-- Rules -->
+      <section class="card-surface rules anim-fade-up anim-delay-2">
+        <h3>The rules</h3>
+        <ol>
+          @for (rule of rules; track rule.key; let i = $index) {
+            <li [class.decisive]="rule.key === vm.results.decidedBy">
+              <span class="num">{{ i + 1 }}</span>
+              <div>
+                <strong>{{ rule.title }}</strong>
+                <span>{{ rule.text }}</span>
+                @if (rule.key === vm.results.decidedBy) {
+                  <em><mat-icon>bolt</mat-icon>Decided this game</em>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+        <p class="formula">
+          <mat-icon>straighten</mat-icon>
+          <span>Distance is the straight line between the guess and the ball, in pixels of the original photo:
+            <code>√(Δx² + Δy²)</code></span>
+        </p>
+      </section>
+
+      <!-- Photos -->
+      <h3 class="section-title">Every guess, photo by photo</h3>
+      <div class="photos hide-scrollbar">
+        @for (round of vm.results.rounds; track round.id; let r = $index) {
+          <figure class="photo">
+            <div class="frame" [style.aspect-ratio]="round.width / round.height">
+              <img [src]="round.imageUrl" [alt]="round.sport">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                @for (p of vm.results.standings; track p.userId) {
+                  <line [attr.x1]="p.guesses[r].x * 100" [attr.y1]="p.guesses[r].y * 100"
+                        [attr.x2]="round.ball.x * 100" [attr.y2]="round.ball.y * 100"
+                        [attr.stroke]="p.color" vector-effect="non-scaling-stroke"></line>
+                }
+              </svg>
+              @for (p of vm.results.standings; track p.userId) {
+                <span class="dot" [class.you]="p.isYou" [style.left.%]="p.guesses[r].x * 100" [style.top.%]="p.guesses[r].y * 100"
+                      [style.background]="p.color"></span>
+              }
+              <span class="ball" [style.left.%]="round.ball.x * 100" [style.top.%]="round.ball.y * 100">
+                <mat-icon>sports_soccer</mat-icon>
+              </span>
+            </div>
+            <figcaption>{{ r + 1 }}. {{ round.sport }}</figcaption>
+          </figure>
+        }
+      </div>
+
+      <!-- Standings -->
+      <h3 class="section-title">Standings</h3>
+      <div class="standings">
+        @for (p of vm.results.standings; track p.userId; let i = $index) {
+          <article class="player card-surface anim-fade-up" [class]="'anim-delay-' + (i + 1)" [class.is-winner]="i === 0"
+                   [class.is-you]="p.isYou" [style.--player]="p.color">
+            <header>
+              <span class="rank">#{{ p.rank }}</span>
+              <span class="avatar">{{ p.username.charAt(0).toUpperCase() }}</span>
+              <div class="who">
+                <strong>{{ p.username }}</strong>
+                @if (p.isYou) {
+                  <span class="you-chip">You</span>
+                }
+              </div>
+              <div class="total">
+                <strong>{{ p.total | number: '1.0-0' }}</strong>
+                <span>px total</span>
+              </div>
+            </header>
+
+            <div class="sum">
+              @for (d of p.distances; track $index; let last = $last) {
+                <span class="term">
+                  <small>{{ vm.results.rounds[$index].sport }}</small>
+                  <b>{{ d | number: '1.0-0' }}</b>
+                </span>
+                <span class="op">{{ last ? '=' : '+' }}</span>
+              }
+              <span class="term result"><small>Total</small><b>{{ p.total | number: '1.0-0' }} px</b></span>
+            </div>
+
+            <p class="verdict">
+              @if (i === 0) {
+                <mat-icon>emoji_events</mat-icon>
+              }
+              {{ verdict(vm, p) }}
+            </p>
+
+            <button class="calc-toggle" (click)="toggle(p.userId)">
+              {{ expanded[p.userId] ? 'Hide calculation' : 'Show calculation' }}
+              <mat-icon>{{ expanded[p.userId] ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+            @if (expanded[p.userId]) {
+              <ul class="calc">
+                @for (m of math(vm.results, p); track m.sport) {
+                  <li>
+                    <span>{{ m.sport }}</span>
+                    <code>√({{ m.dx | number: '1.0-0' }}² + {{ m.dy | number: '1.0-0' }}²) ≈ {{ m.distance }} px</code>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </div>
+
+      <p class="privacy">
+        <mat-icon>shield</mat-icon>
+        <span>For each game we store only an anonymous player id and the three guesses. Nothing else.</span>
+      </p>
+
+      <div class="actions">
+        <button mat-flat-button class="btn btn-play btn-block" (click)="goHome()">Back to home</button>
+        <button mat-button class="btn btn-block" (click)="playAgain(vm.offer.id)">Play this game again</button>
+      </div>
+    </div>
+  } @else {
+    <div class="empty">
+      <mat-icon>sports_soccer</mat-icon>
+      <strong>No results yet</strong>
+      <span>Play this game first to see how the winner is calculated.</span>
+      <button mat-flat-button class="btn btn-play" (click)="playAgain(vm.offer.id)">Play now</button>
+    </div>
+  }
+} @else {
+  <div class="empty"><mat-spinner diameter="36"></mat-spinner></div>
+}

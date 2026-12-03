@@ -7,7 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { GameService } from './game.service';
 import { OrdinalDatePipe } from '../../shared/utils/ordinal-date.pipe';
 import { ApiCategoryId } from '../../root/apis/cheaply/dto/api-category';
-import { ApiGameRound } from '../../root/apis/cheaply/dto/api-game';
+import { ApiGameRound, ApiRoundReveal } from '../../root/apis/cheaply/dto/api-game';
 import { routePaths } from '../../app-routing.module';
 
 const PRIZE_NOUN: Record<ApiCategoryId, string> = {
@@ -39,8 +39,9 @@ export class GameComponent {
 
   readonly instructions = [
     { icon: 'image_search', title: 'Study the photo', text: 'Athletes in action – but the ball has been removed.' },
-    { icon: 'touch_app', title: 'Tap where the ball is', text: 'Put your finger exactly where you think the ball should be.' },
-    { icon: 'repeat', title: 'Three rounds', text: 'Complete all three photos to lock in your 1 € bid.' }
+    { icon: 'touch_app', title: 'Tap where the ball is', text: 'Not sure? Tap again to move it, then hit Submit.' },
+    { icon: 'groups', title: 'See how others guessed', text: 'After each photo we reveal the ball and the other players’ guesses.' },
+    { icon: 'emoji_events', title: 'Closest wins', text: 'The lowest total distance over all three photos wins the draw.' }
   ];
 
   readonly confetti = Array.from({ length: 36 }, (_, i) => ({
@@ -83,7 +84,32 @@ export class GameComponent {
     const rect = target.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
-    this._gameService.guess(Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y)));
+    this._gameService.place(Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y)));
+  }
+
+  submitGuess() {
+    this._gameService.submitGuess();
+  }
+
+  next() {
+    this._gameService.next();
+  }
+
+  get isLastRound() {
+    return this._gameService.isLastRound;
+  }
+
+  /** Round guesses, closest first, for the legend under the photo */
+  ranked(reveal: ApiRoundReveal) {
+    return [...reveal.guesses].sort((a, b) => a.distancePx - b.distancePx);
+  }
+
+  yourDistance(reveal: ApiRoundReveal) {
+    return reveal.guesses.find(g => g.isYou)?.distancePx ?? 0;
+  }
+
+  goToResults(offerId: string) {
+    this._router.navigate(['/', routePaths.play, offerId, 'results']);
   }
 
   exit() {

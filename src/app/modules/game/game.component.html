@@ -70,6 +70,8 @@
 
   <!-- Playing / submitting ---------------------------------------------- -->
   @case ('playing') {
+    @let round = s.game.rounds[s.roundIndex];
+    @let reveal = s.reveal;
     <div class="screen play">
       <div class="top-bar">
         <button mat-icon-button class="round-btn" (click)="exit()" aria-label="Quit"><mat-icon>close</mat-icon></button>
@@ -77,35 +79,85 @@
           <span>Round</span>
           <strong>{{ s.roundIndex + 1 }} / {{ s.game.rounds.length }}</strong>
         </div>
-        <span class="sport-tag">{{ s.game.rounds[s.roundIndex].sport }}</span>
+        <span class="sport-tag">{{ round.sport }}</span>
       </div>
 
       <div class="progress">
-        @for (round of s.game.rounds; track round.id; let i = $index) {
-          <div class="seg" [class.done]="i < s.roundIndex || (i === s.roundIndex && !!s.marker)" [class.current]="i === s.roundIndex"></div>
+        @for (r of s.game.rounds; track r.id; let i = $index) {
+          <div class="seg" [class.done]="i < s.roundIndex || (i === s.roundIndex && !!reveal)" [class.current]="i === s.roundIndex"></div>
         }
       </div>
 
       <p class="hint">
-        @if (s.marker) {
-          <mat-icon>check_circle</mat-icon> Guess locked in!
+        @if (reveal) {
+          <mat-icon>sports_soccer</mat-icon> You were <strong>{{ yourDistance(reveal) | number: '1.0-0' }} px</strong> from the ball
+        } @else if (s.marker) {
+          <mat-icon>open_with</mat-icon> Tap again to adjust, then submit
         } @else {
           <mat-icon>touch_app</mat-icon> Tap where you think the ball is
         }
       </p>
 
-      <div class="stage" #stage (pointerup)="onTap($event, stage)" [class.locked]="!!s.marker"
-           [style.aspect-ratio]="aspectRatios[s.game.rounds[s.roundIndex].id] ?? 0.7"
-           [style.--stage-ratio]="aspectRatios[s.game.rounds[s.roundIndex].id] ?? 0.7">
-        @for (round of s.game.rounds; track round.id; let i = $index) {
-          <img #img [src]="imageSrc(round)" [alt]="round.sport + ' players'" draggable="false"
-               (load)="onImageLoad(round, img)" (error)="onImageError(round)" [class.active]="i === s.roundIndex">
+      <div class="stage" #stage (pointerup)="onTap($event, stage)" [class.locked]="!!reveal || s.checking"
+           [style.aspect-ratio]="aspectRatios[round.id] ?? 0.7"
+           [style.--stage-ratio]="aspectRatios[round.id] ?? 0.7">
+        @for (r of s.game.rounds; track r.id; let i = $index) {
+          <img #img [src]="imageSrc(r)" [alt]="r.sport + ' players'" draggable="false"
+               (load)="onImageLoad(r, img)" (error)="onImageError(r)" [class.active]="i === s.roundIndex">
         }
-        @if (s.marker) {
-          <div class="marker" [style.left.%]="s.marker.x * 100" [style.top.%]="s.marker.y * 100">
-            <span class="ring"></span>
-            <span class="dot"><mat-icon>sports_soccer</mat-icon></span>
+
+        @if (reveal) {
+          <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            @for (g of reveal.guesses; track g.userId) {
+              <line [attr.x1]="g.x * 100" [attr.y1]="g.y * 100" [attr.x2]="reveal.ball.x * 100" [attr.y2]="reveal.ball.y * 100"
+                    [attr.stroke]="g.color" vector-effect="non-scaling-stroke"></line>
+            }
+          </svg>
+          @for (g of reveal.guesses; track g.userId; let i = $index) {
+            @if (!g.isYou) {
+              <span class="peer" [style.left.%]="g.x * 100" [style.top.%]="g.y * 100" [style.--peer]="g.color"
+                    [style.animation-delay.ms]="120 + i * 90" [attr.title]="g.username">{{ g.username.charAt(0).toUpperCase() }}</span>
+            }
+          }
+          <div class="ball-marker" [style.left.%]="reveal.ball.x * 100" [style.top.%]="reveal.ball.y * 100">
+            <mat-icon>sports_soccer</mat-icon>
           </div>
+        }
+
+        @if (s.marker) {
+          <div class="marker" [class.settled]="!!reveal" [style.left.%]="s.marker.x * 100" [style.top.%]="s.marker.y * 100">
+            <span class="ring"></span>
+            <span class="dot"></span>
+            @if (reveal) {
+              <span class="tag">You</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="round-panel">
+        @if (reveal) {
+          <ul class="legend">
+            @for (g of ranked(reveal); track g.userId) {
+              <li [class.you]="g.isYou">
+                <i [style.background]="g.color"></i>
+                <span>{{ g.isYou ? 'You' : g.username }}</span>
+                <b>{{ g.distancePx | number: '1.0-0' }} px</b>
+              </li>
+            }
+          </ul>
+          <button mat-flat-button class="btn btn-play btn-block" (click)="next()">
+            {{ isLastRound ? 'Finish & place bid' : 'Next photo' }}
+            <mat-icon iconPositionEnd>{{ isLastRound ? 'check' : 'arrow_forward' }}</mat-icon>
+          </button>
+        } @else {
+          <button mat-flat-button class="btn btn-play btn-block" (click)="submitGuess()" [disabled]="!s.marker || s.checking">
+            @if (s.checking) {
+              <mat-spinner diameter="22"></mat-spinner>
+            } @else {
+              Submit guess
+            }
+          </button>
         }
       </div>
 
@@ -117,7 +169,6 @@
       }
     </div>
   }
-
   <!-- Done ------------------------------------------------------------------ -->
   @case ('done') {
     <div class="screen done">
@@ -162,6 +213,10 @@
       <div class="bottom-cta">
         <button mat-flat-button class="btn btn-play btn-block" (click)="goHome()">
           Back to home
+        </button>
+        <button mat-flat-button class="btn btn-ghost btn-block" (click)="goToResults(s.offer.id)">
+          <mat-icon>leaderboard</mat-icon>
+          See how the winner is picked
         </button>
         <button mat-button class="btn btn-block link-btn" (click)="goToActivity()">View my bids</button>
       </div>
